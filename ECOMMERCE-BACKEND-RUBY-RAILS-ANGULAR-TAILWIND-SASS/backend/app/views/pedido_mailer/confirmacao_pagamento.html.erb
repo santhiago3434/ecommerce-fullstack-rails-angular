@@ -1,0 +1,32 @@
+<h1>Pagamento Confirmado! ✅</h1>
+<p>Olá! O pagamento do seu pedido <strong>#<%= @pedido.id %></strong> foi processado com sucesso.</p>
+
+<hr>
+
+<p><strong>Resumo do Pedido:</strong></p>
+<ul>
+  <li>Número do pedido: <strong>#<%= @pedido.id %></strong></li>
+  <li>Código de rastreio: <strong>PED-<%= @pedido.id %></strong></li>
+  <% nsu = "#{@pedido.created_at.strftime('%y%m%d')}#{format('%06d', @pedido.id)}" %>
+  <li>NSU / ID da transação: <strong><%= nsu %></strong></li>
+  <li>Valor: R$ <%= format('%.2f', @pedido.total).tr('.', ',') %></li>
+  <li>Método de pagamento: <%= @pedido.payment.to_s.upcase %></li>
+  <li>Status: <strong><%= @pedido.status.to_s.upcase %></strong></li>
+</ul>
+<% if @pedido.nfe_chave_acesso.present? %>
+  <hr>
+  <p><strong>Nota Fiscal Eletrônica (NF-e):</strong></p>
+  <ul>
+    <li>Chave de acesso: <strong><%= @pedido.nfe_chave_acesso %></strong></li>
+    <li>Número da nota: <strong><%= @pedido.nfe_numero %></strong></li>
+    <li>Protocolo: <strong><%= @pedido.nfe_protocolo %></strong></li>
+    <li>Status da NF-e: <strong><%= @pedido.nfe_status.to_s.upcase %></strong></li>
+  </ul>
+  <p>📄 <a href="<%= @pedido.nfe_danfe_url %>">Baixar DANFE (PDF)</a></p>
+<% end %>
+
+<p>Você pode acompanhar o pedido na área <strong>"Meus Pedidos"</strong> do site.</p>
+
+<p><em>Em breve você receberá novas informações sobre o envio.</em></p>
+
+<p>Obrigado por escolher a <strong>Proway Computers</strong>!</p>

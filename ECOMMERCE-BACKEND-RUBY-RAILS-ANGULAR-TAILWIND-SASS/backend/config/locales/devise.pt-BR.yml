@@ -1,0 +1,14 @@
+# config/locales/devise.pt-BR.yml
+# Mensagens do Devise em português. A chave que importa pro lockable é `locked`.
+pt-BR:
+  devise:
+    failure:
+      # 🔒 LOCKABLE — mensagem quando a conta trava por força bruta
+      locked: "Sua conta está bloqueada por excesso de tentativas. Tente novamente em 1 hora."
+      last_attempt: "Você tem mais uma tentativa antes da sua conta ser bloqueada."
+      # ⭐ mesma mensagem pra senha errada E e-mail inexistente (anti user enumeration)
+      invalid: "E-mail ou senha inválidos."
+      not_found_in_database: "E-mail ou senha inválidos."
+      unconfirmed: "Você precisa confirmar seu e-mail antes de entrar."
+      inactive: "Sua conta ainda não foi ativada."
+      timeout: "Sua sessão expirou. Faça login novamente para continuar."

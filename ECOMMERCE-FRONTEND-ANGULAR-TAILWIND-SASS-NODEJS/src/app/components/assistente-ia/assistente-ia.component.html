@@ -1,0 +1,65 @@
+<!-- Botão flutuante -->
+<button type="button" (click)="toggle()"
+  [attr.aria-label]="aberto() ? 'Fechar assistente' : 'Abrir assistente de compras'"
+  class="fixed bottom-6 left-6 z-[9998] flex h-14 w-14 items-center justify-center rounded-full bg-indigo-600 text-white shadow-lg transition-colors hover:bg-indigo-700">
+  <i class="fa-solid" [ngClass]="aberto() ? 'fa-xmark' : 'fa-robot'" style="font-size: 22px"></i>
+</button>
+
+<!-- Painel -->
+<div *ngIf="aberto()"
+  class="fixed bottom-24 left-6 z-[9998] flex w-[92vw] max-w-sm flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl"
+  style="height: 70vh; max-height: 540px">
+
+  <!-- Cabeçalho -->
+  <div class="flex items-center gap-2 bg-indigo-600 px-4 py-3 text-white">
+    <i class="fa-solid fa-robot text-lg"></i>
+    <div class="leading-tight">
+      <p class="text-sm font-semibold">Assistente Proway</p>
+      <p class="text-[11px] opacity-80">Recomendações com IA</p>
+    </div>
+  </div>
+
+  <!-- Mensagens -->
+  <div class="flex-1 space-y-3 overflow-y-auto bg-gray-50 p-3">
+    <div *ngFor="let m of mensagens()" class="flex" [ngClass]="m.autor === 'user' ? 'justify-end' : 'justify-start'">
+      <div class="max-w-[85%] whitespace-pre-line rounded-2xl px-3 py-2 text-sm shadow-sm"
+        [ngClass]="m.autor === 'user' ? 'bg-indigo-600 text-white' : 'border border-gray-200 bg-white text-gray-800'">
+        {{ m.texto }}
+
+        <div *ngIf="m.produtos?.length" class="mt-2 space-y-1">
+          <div *ngFor="let p of m.produtos"
+            class="flex items-center justify-between gap-2 rounded-lg bg-gray-100 px-2 py-1 text-xs text-gray-700">
+            <span><span class="font-semibold">{{ p.nome }}</span> — R$ {{ p.preco | number: '1.2-2' }}</span>
+            <button type="button" (click)="adicionarAoCarrinho(p.id)"
+              class="shrink-0 rounded-full bg-indigo-600 px-2 py-1 text-[11px] font-semibold text-white hover:bg-indigo-700">
+              🛒 Adicionar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="carregando()" class="flex justify-start">
+      <div class="rounded-2xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-400">digitando…</div>
+    </div>
+  </div>
+
+  <!-- Barra "Finalizar compra" (aparece após adicionar algo) -->
+  <div *ngIf="itensNoCarrinho() > 0" class="border-t border-gray-200 bg-indigo-50 px-3 py-2">
+    <button type="button" (click)="finalizarCompra()"
+      class="flex w-full items-center justify-center gap-2 rounded-full bg-green-600 px-3 py-2 text-sm font-semibold text-white hover:bg-green-700">
+      Finalizar compra ({{ itensNoCarrinho() }})
+    </button>
+  </div>
+
+  <!-- Entrada -->
+  <form (ngSubmit)="enviar()" class="flex items-center gap-2 border-t border-gray-200 bg-white p-2">
+    <input [(ngModel)]="entrada" name="entrada" [disabled]="carregando()" autocomplete="off"
+      placeholder="Escreva sua necessidade…"
+      class="flex-1 rounded-full border border-gray-300 px-3 py-2 text-sm outline-none focus:border-indigo-500" />
+    <button type="submit" [disabled]="carregando() || !entrada.trim()" aria-label="Enviar"
+      class="flex h-9 w-9 items-center justify-center rounded-full bg-indigo-600 text-white transition-opacity disabled:opacity-40">
+      <i class="fa-solid fa-paper-plane text-sm"></i>
+    </button>
+  </form>
+</div>
