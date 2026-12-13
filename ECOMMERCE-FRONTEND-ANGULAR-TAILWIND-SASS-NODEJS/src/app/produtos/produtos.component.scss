@@ -1,53 +1,76 @@
-.product-item__price {
-  @apply text-red-600 text-2xl font-bold;
-}
+/* ════════════════════════════════════════════════════════════════
+   ⭐ LÓGICA = leia com atenção   |   🔁 PADRÃO = estilo/boilerplate
+   LISTA DE PRODUTOS — agora em MOSAICO responsivo (CSS Grid)
+   ════════════════════════════════════════════════════════════════ */
 
-.product-list {
-  @apply flex flex-wrap justify-evenly items-center gap-5 py-10 w-fit;
-}
-
-.product-list__card {
-  @apply box-border p-3 rounded-md h-[450px] bg-white shadow-md transition-transform duration-300;
-}
-
-.product-list__card:hover {
-  @apply outline outline-1 outline-blue-600 scale-110 cursor-pointer;
-}
-
-.product-list__link {
-  @apply flex flex-col items-center gap-2 no-underline;
-}
-
-.product-list__card img {
-  @apply h-[250px] w-[250px] block rounded-md;
-}
-
+/* 🔁 PADRÃO — textos (nome, preço, descrição) */
 .product-item__name {
-  @apply text-xl font-semibold text-blue-600;
+  @apply text-xl font-semibold text-blue-600 text-center;
 }
-
 .product-item__price {
   @apply text-orange-500 text-xl font-bold -mt-1;
 }
-
 .product-item__price-description {
-  @apply text-gray-600 text-lg font-bold -mt-2;
+  @apply text-gray-600 text-base font-bold -mt-2;
 }
 
+/* ⭐ LÓGICA — O MOSAICO
+   ANTES:  .produto-list { flex flex-wrap justify-center }  + card w-[300px] FIXO
+           → no celular só cabia 1 card por linha (empilhava) e sobrava
+             aquele "vazião" do lado direito.
+   DEPOIS: CSS GRID com auto-fill + minmax → o PRÓPRIO navegador cria
+           quantas colunas couberem. Vira mosaico em qualquer tela:
+           ~2 colunas no celular, 4–5 no desktop, sem espaço sobrando. */
 .produto-list {
-  @apply flex flex-wrap gap-5 justify-center;
-}
-/* TELA INICIAL DOS PRODUTOS:::*/
-.produto-list__card {
-  @apply w-[300px] border border-gray-300 rounded-lg p-4 shadow-md flex flex-col items-center;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); /* celular */
+  gap: 1.25rem;            /* = gap-5 */
+  padding: 1rem;
+  max-width: 1200px;       /* centraliza o mosaico em telas grandes */
+  margin: 0 auto;
 }
 
+/* ⭐ LÓGICA — telas médias/grandes: colunas mais largas */
+@media (min-width: 640px) {
+  .produto-list {
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  }
+}
+
+/* ⭐ LÓGICA — CARD agora PREENCHE a célula do grid (antes: w-[300px] fixo) */
+.produto-list__card {
+  @apply border border-gray-300 rounded-lg p-4 shadow-md flex flex-col items-center;
+  width: 100%;    /* antes: w-[300px] */
+  height: 100%;   /* cards da mesma linha ficam da mesma altura */
+}
+
+/* 🔁 PADRÃO — leve destaque no hover (desktop) */
+.produto-list__card:hover {
+  @apply outline outline-1 outline-blue-600 cursor-pointer;
+}
+
+/* ⭐ LÓGICA — IMAGEM responsiva: nunca estoura o card estreito do celular.
+   ANTES a imagem tinha largura/altura fixas (250px), o que forçava o card
+   a no mínimo ~280px — por isso não cabiam 2 por linha no celular. */
+.produto-list__card img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;      /* caixa quadrada uniforme */
+  object-fit: contain;      /* mostra o produto inteiro (sem cortar) */
+  border-radius: 0.375rem;
+}
+
+/* 🔁 PADRÃO — link do card ocupa a largura toda */
+.produto-list__link {
+  @apply flex flex-col items-center gap-2 no-underline w-full;
+}
+
+/* 🔁 PADRÃO — botões */
 .product-item__buy-button {
-  @apply bg-blue-600 text-white text-lg px-4 py-2 rounded-md transition 
+  @apply bg-blue-600 text-white text-base px-4 py-2 rounded-md transition
          hover:bg-blue-700 active:scale-95 cursor-pointer;
 }
-
 .product-item__cart-button {
-  @apply bg-red-600 text-white text-lg px-4 py-2 rounded-md transition 
+  @apply bg-red-600 text-white text-lg px-4 py-2 rounded-md transition
          hover:bg-red-700 active:scale-95 cursor-pointer;
 }

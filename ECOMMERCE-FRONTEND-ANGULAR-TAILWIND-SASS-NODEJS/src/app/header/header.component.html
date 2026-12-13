@@ -67,7 +67,7 @@
               </a>
             </li>
             <li>
-              <a (click)="sair()" style="cursor: pointer;" class="hover:text-red-500 transition-colors">
+              <a (click)="confirmarSaida = true" style="cursor: pointer;" class="hover:text-red-500 transition-colors">
                 <i class="fa-solid fa-right-from-bracket"></i>
                 Sair
               </a>
@@ -120,4 +120,27 @@
       <i class="fa-solid fa-search"></i>
     </button>
   </form>
+
+  <!-- ⭐ Modal de confirmação de logout -->
+  @if (confirmarSaida) {
+    <div class="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 p-4"
+         (click)="confirmarSaida = false">
+      <div class="bg-white rounded-xl shadow-2xl w-full max-w-sm p-6 text-center"
+           (click)="$event.stopPropagation()">
+        <i class="fa-solid fa-right-from-bracket text-3xl text-red-500 mb-3"></i>
+        <h3 class="text-lg font-semibold text-gray-800 mb-2">Tem certeza de que deseja sair?</h3>
+        <p class="text-gray-500 text-sm mb-5">Você precisará entrar novamente para acessar sua conta.</p>
+        <div class="flex gap-3 justify-center">
+          <button type="button" (click)="confirmarSaida = false"
+                  class="px-5 py-2 rounded-md border border-gray-300 text-gray-700 hover:bg-gray-100 transition">
+            Cancelar
+          </button>
+          <button type="button" (click)="sair()"
+                  class="px-5 py-2 rounded-md bg-red-600 text-white hover:bg-red-700 transition">
+            Sair
+          </button>
+        </div>
+      </div>
+    </div>
+  }
 </header>

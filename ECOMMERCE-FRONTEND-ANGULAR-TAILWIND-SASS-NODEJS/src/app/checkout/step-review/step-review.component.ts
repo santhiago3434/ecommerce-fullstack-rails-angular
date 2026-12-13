@@ -96,7 +96,8 @@ export class StepReviewComponent implements AfterViewInit {
         delivery: JSON.stringify(this.orderData?.delivery || {}),
         payment: 'paypal',
         cupom_codigo: this.orderData?.cupomCodigo || '',
-        desconto: this.orderData?.desconto || 0
+        desconto: this.orderData?.desconto || 0,
+        cpf: this.orderData?.cpf || ''
       }
     };
 

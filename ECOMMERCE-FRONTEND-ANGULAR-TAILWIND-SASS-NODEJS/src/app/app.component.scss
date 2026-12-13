@@ -14,7 +14,10 @@
 .container-menu {
   @apply flex flex-col gap-5 p-4 min-h-screen;
 
+  /* ⭐ No celular CONTINUA em coluna (empilhado) — só reduz o espaçamento.
+     Antes estava "flex-row", o que jogava header, conteúdo e rodapé
+     lado a lado (espremidos) em telas pequenas. */
   @media (max-width: 768px) {
-    @apply flex-row gap-2;
+    @apply gap-2;
   }
 }

@@ -55,6 +55,11 @@ export class AuthService {
     });
   }
 
+  // POST /password/check -> diz se o token de reset ainda e valido (sem gasta-lo)
+  checkResetToken(token: string): Observable<{ valido: boolean }> {
+    return this.http.post<{ valido: boolean }>(`${this.apiUrl}/password/check`, { token });
+  }
+
   // PUT /account/password -> troca de senha do usuário logado (requer token)
   changePassword(currentPassword: string, password: string, passwordConfirmation: string): Observable<any> {
     return this.http.put(`${this.apiUrl}/account/password`, {

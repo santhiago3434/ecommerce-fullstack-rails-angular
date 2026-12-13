@@ -16,6 +16,8 @@ class JsonFailureApp < Devise::FailureApp
   def respond
     self.status        = 401
     self.content_type  = 'application/json'
-    self.response_body = { error: i18n_message }.to_json  # ⭐ i18n_message já traduz (:locked, :invalid...)
+    # ⭐ code = o MOTIVO da falha (:locked, :invalid, :unconfirmed...). O Angular usa
+    #    code == 'locked' pra saber a hora de mostrar o botão de desbloqueio (2D).
+    self.response_body = { error: i18n_message, code: warden_message }.to_json
   end
 end

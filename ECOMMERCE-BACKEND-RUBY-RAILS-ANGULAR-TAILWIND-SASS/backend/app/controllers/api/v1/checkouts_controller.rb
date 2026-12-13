@@ -62,6 +62,7 @@ module Api
         @pedido.emailCliente = current_user.email if @pedido.emailCliente.blank? && current_user
         @pedido.payment      = 'paypal'
         @pedido.status       = 'pendente'
+        return unless cpf_valido_ou_erro!   # ⭐ mesmo CPF validado dos demais fluxos
         return render(json: { errors: @pedido.errors.full_messages }, status: :unprocessable_entity) unless @pedido.save
 
        servico = PaypalService.new
@@ -96,6 +97,9 @@ module Api
         # Usa o e-mail do usuário logado para a confirmação, se não veio um no checkout
         @pedido.emailCliente = current_user.email if @pedido.emailCliente.blank? && current_user
         @pedido.status ||= 'pendente'
+
+        # ⭐ LÓGICA: CPF obrigatório e válido (pagador do PIX + nota fiscal).
+        return unless cpf_valido_ou_erro!
 
         if @pedido.save
           case @pedido.payment
@@ -240,7 +244,19 @@ module Api
       def checkout_params
         params.require(:checkout).permit(:total, :user_id, :status, :emailCliente,
                                          :address, :cart, :delivery, :payment, :url_pagamento,
-                                         :cupom_codigo, :desconto) 
+                                         :cupom_codigo, :desconto, :cpf)
+      end
+
+      # ⭐ Valida o CPF do pedido. Inválido → renderiza 422 e devolve false.
+      # Válido → normaliza (só dígitos) e devolve true. Usado por create e confirmar_paypal.
+      def cpf_valido_ou_erro!
+        unless Cpf.valido?(@pedido.cpf)
+          render json: { errors: ['CPF inválido'], fields: { cpf: 'inválido' } },
+                 status: :unprocessable_entity
+          return false
+        end
+        @pedido.cpf = Cpf.digitos(@pedido.cpf)
+        true
       end
 
       def configurar_mercado_pago
@@ -300,7 +316,7 @@ module Api
           payer: {
             email: @pedido.emailCliente.presence || 'comprador@teste.com',
             first_name: 'APRO', # sandbox: aprova sozinho. Em produção, use o nome real do pagador.
-            identification: { type: 'CPF', number: '19119119100' } # CPF de teste (sandbox)
+            identification: { type: 'CPF', number: @pedido.cpf } # ⭐ CPF real do comprador (validado no create)
           }
         }
 

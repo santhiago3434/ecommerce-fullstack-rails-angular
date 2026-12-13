@@ -44,6 +44,32 @@
 
       <p *ngIf="erro" class="text-sm text-red-600">{{ erro }}</p>
 
+      <!-- ⭐ 2D: mensagem de sucesso do desbloqueio -->
+      <p *ngIf="desbloqueioMsg" class="text-sm text-green-600">{{ desbloqueioMsg }}</p>
+
+      <!-- ⭐ 2D: conta travada -> oferece desbloqueio pela biometria do aparelho -->
+      <div *ngIf="contaBloqueada" class="rounded-xl border border-amber-300 bg-amber-50 p-4 space-y-3">
+        <p class="text-sm text-amber-800">
+          Sua conta está temporariamente bloqueada por tentativas de login. Se você cadastrou a
+          biometria ou o rosto deste aparelho, pode desbloquear na hora:
+        </p>
+        <button type="button" (click)="desbloquearComDispositivo()" [disabled]="desbloqueando"
+          class="w-full flex items-center justify-center gap-2 bg-gray-800 text-white font-semibold py-2.5 rounded-xl hover:bg-gray-900 disabled:opacity-50 transition">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="h-5 w-5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7.864 4.243A7.5 7.5 0 0119.5 10.5c0 2.92-.556 5.709-1.568 8.268M5.742 6.364A7.465 7.465 0 004.5 10.5a7.464 7.464 0 01-1.15 3.993m1.989 3.559A11.209 11.209 0 008.25 10.5a3.75 3.75 0 117.5 0c0 .527-.021 1.049-.064 1.565M12 10.5a14.94 14.94 0 01-3.6 9.75m6.633-4.596a18.666 18.666 0 01-2.485 5.33" />
+          </svg>
+          {{ desbloqueando ? 'Aguardando biometria...' : 'Desbloquear com este dispositivo' }}
+        </button>
+        <button type="button" (click)="entrarComRosto()" [disabled]="carregando"
+          class="w-full flex items-center justify-center gap-2 bg-white border border-amber-400 text-amber-900 font-semibold py-2.5 rounded-xl hover:bg-amber-100 disabled:opacity-50 transition">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="h-5 w-5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0zM18.75 10.5h.008v.008h-.008V10.5z" />
+          </svg>
+          Desbloquear com o rosto
+        </button>
+      </div>
+
       <!-- reCAPTCHA (só aparece se a site key estiver configurada) -->
       <app-recaptcha (resolved)="captchaToken = $event"></app-recaptcha>
 
@@ -52,6 +78,25 @@
         [disabled]="carregando || f.invalid"
         class="w-full bg-blue-600 text-white font-semibold py-2.5 rounded-xl hover:bg-blue-700 disabled:opacity-50 transition">
         {{ carregando ? 'Entrando...' : 'Entrar' }}
+      </button>
+
+      <!-- ⭐ Login por biometria (passwordless): entra sem senha -->
+      <button type="button" (click)="entrarComBiometria()" [disabled]="carregando"
+        class="w-full flex items-center justify-center gap-2 border border-gray-300 text-gray-800 font-semibold py-2.5 rounded-xl hover:bg-gray-50 disabled:opacity-50 transition">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="h-5 w-5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7.864 4.243A7.5 7.5 0 0119.5 10.5c0 2.92-.556 5.709-1.568 8.268M5.742 6.364A7.465 7.465 0 004.5 10.5a7.464 7.464 0 01-1.15 3.993m1.989 3.559A11.209 11.209 0 008.25 10.5a3.75 3.75 0 117.5 0c0 .527-.021 1.049-.064 1.565M12 10.5a14.94 14.94 0 01-3.6 9.75m6.633-4.596a18.666 18.666 0 01-2.485 5.33" />
+        </svg>
+        Entrar com biometria
+      </button>
+
+      <!-- ⭐ Passo 3: login por reconhecimento facial -->
+      <button type="button" (click)="entrarComRosto()" [disabled]="carregando"
+        class="w-full flex items-center justify-center gap-2 border border-gray-300 text-gray-800 font-semibold py-2.5 rounded-xl hover:bg-gray-50 disabled:opacity-50 transition">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="h-5 w-5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0zM18.75 10.5h.008v.008h-.008V10.5z" />
+        </svg>
+        Entrar com o rosto
       </button>
 
       <p class="text-center text-sm text-gray-500">

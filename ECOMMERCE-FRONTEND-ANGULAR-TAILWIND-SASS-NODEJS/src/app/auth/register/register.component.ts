@@ -22,8 +22,17 @@ export class RegisterComponent {
 
   constructor(private auth: AuthService) {}
 
+  // ⭐ LÓGICA: mesma regra do backend — avisa na hora, sem bater no servidor.
+  private senhaForte(s: string): boolean {
+    return s.length >= 8 && /[A-Z]/.test(s) && /\d/.test(s) && /[^A-Za-z0-9]/.test(s);
+  }
+
   cadastrar(): void {
     this.erro = '';
+    if (!this.senhaForte(this.senha)) {
+      this.erro = 'Senha fraca: use 8+ caracteres, com 1 maiúscula, 1 número e 1 caractere especial.';
+      return;
+    }
     if (this.senha !== this.confirmacao) {
       this.erro = 'As senhas não conferem.';
       return;

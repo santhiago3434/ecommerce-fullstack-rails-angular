@@ -17,6 +17,9 @@ export class HeaderComponent implements OnInit {
   // Só renderiza os links de auth no browser (evita mismatch de hidratação no SSR)
   mostrarAuth = false;
 
+  // ⭐ controla o modal "Tem certeza que deseja sair?"
+  confirmarSaida = false;
+
   constructor(
     public carrinhoService: CarrinhoService,
     private router: Router,
@@ -40,6 +43,7 @@ export class HeaderComponent implements OnInit {
   }
 
   sair(): void {
+    this.confirmarSaida = false; // ⭐ fecha o modal antes de deslogar
     this.auth.logout().subscribe({
       next: () => this.router.navigate(['/home']),
       error: () => this.router.navigate(['/home'])

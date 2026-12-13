@@ -6,6 +6,9 @@ class MercadoPagoService
   end
 
   def criar_preferencia(pedido)
+    # 🔁 PADRÃO: pega a URL do front uma vez só, pra reusar nas back_urls e no teste de localhost
+    frontend = ENV.fetch('FRONTEND_URL', 'http://localhost:4200')
+
     preference_data = {
       items: [
         {
@@ -16,12 +19,14 @@ class MercadoPagoService
         }
       ],
       back_urls: {
-        success: "#{ENV.fetch('FRONTEND_URL', 'http://localhost:4200')}/sucesso",
-        failure: "#{ENV.fetch('FRONTEND_URL', 'http://localhost:4200')}/erro",
-        pending: "#{ENV.fetch('FRONTEND_URL', 'http://localhost:4200')}/pendente"
-      },
-      auto_return: 'approved'
+        success: "#{frontend}/sucesso",
+        failure: "#{frontend}/erro",
+        pending: "#{frontend}/pendente"
+      }
     }
+
+    # ⭐ LÓGICA: o MP recusa auto_return com URL localhost — só envia em URL pública (ngrok/produção)
+    preference_data[:auto_return] = 'approved' unless frontend.include?('localhost')
 
     result = @sdk.preference.create(preference_data)
 

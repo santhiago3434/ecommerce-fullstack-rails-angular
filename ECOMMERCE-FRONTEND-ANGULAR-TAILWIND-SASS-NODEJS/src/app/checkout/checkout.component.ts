@@ -44,7 +44,8 @@ export class CheckoutComponent implements OnInit {
     address: {},
     cart: [] as any[],
     delivery: {},
-    payment: ''
+    payment: '',
+    cpf: ''
   };
 
   constructor(
@@ -99,7 +100,10 @@ export class CheckoutComponent implements OnInit {
   }
 
   setAddress(event: any) {
-    this.orderData.address = event;
+    // ⭐ separa o CPF do resto do endereço: CPF é campo próprio do pedido (NF-e/PIX)
+    const { cpf, ...endereco } = event || {};
+    this.orderData.cpf = cpf || '';
+    this.orderData.address = endereco;
     this.currentStep = 3;
   }
 
@@ -128,7 +132,8 @@ export class CheckoutComponent implements OnInit {
         cart: JSON.stringify(this.orderData.cart),
         delivery: JSON.stringify(this.orderData.delivery),
         cupom_codigo: this.orderData.cupomCodigo,
-        desconto: this.orderData.desconto
+        desconto: this.orderData.desconto,
+        cpf: this.orderData.cpf
       }
     };
 

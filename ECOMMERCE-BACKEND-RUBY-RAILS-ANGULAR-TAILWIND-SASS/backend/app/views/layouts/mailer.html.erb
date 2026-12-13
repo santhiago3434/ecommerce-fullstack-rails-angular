@@ -2,12 +2,37 @@
 <html>
   <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-    <style>
-      /* Email styles need to be inline */
-    </style>
   </head>
+  <body style="margin:0;padding:0;background:#f4f4f7;font-family:Arial,Helvetica,sans-serif;color:#1f2937;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f4f7;padding:24px 0;">
+      <tr>
+        <td align="center">
+          <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border-radius:12px;overflow:hidden;">
 
-  <body>
-    <%= yield %>
+            <!-- ⭐ LÓGICA: cabeçalho com a logo (texto estilizado = a cara do site, sem imagem) -->
+            <tr>
+              <td align="center" style="background:#28b6e8;padding:22px;">
+                <span style="font-size:30px;font-weight:800;letter-spacing:-1px;">
+                  <span style="color:#2f6fed;">Proway</span><span style="color:#f26a21;">Computers</span>
+                </span>
+              </td>
+            </tr>
+
+            <!-- 🔁 PADRÃO: aqui entra o conteúdo de cada e-mail -->
+            <tr>
+              <td style="padding:28px;"><%= yield %></td>
+            </tr>
+
+            <!-- rodapé -->
+            <tr>
+              <td align="center" style="padding:16px 28px;background:#f9fafb;color:#9ca3af;font-size:12px;">
+                © ProwayComputers — e-mail automático, não responda.
+              </td>
+            </tr>
+
+          </table>
+        </td>
+      </tr>
+    </table>
   </body>
 </html>

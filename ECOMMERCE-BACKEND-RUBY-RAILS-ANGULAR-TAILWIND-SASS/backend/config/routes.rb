@@ -16,10 +16,23 @@ Rails.application.routes.draw do
                confirmations: 'users/confirmations'
              }
 
+  # ⭐ Checa se um token de redefinicao ainda e valido, SEM consumi-lo
+  post 'api/v1/password/check', to: 'users/passwords#check'
+
   namespace :api do
-    namespace :v1 do
+     namespace :v1 do
       # Troca de senha do usuário logado
       put 'account/password', to: 'accounts#update_password'
+
+      # ⭐ WebAuthn/passkey — cadastro (logado) e desbloqueio pós-trava (público)
+      post 'webauthn/register/options', to: 'webauthn#register_options'
+      post 'webauthn/register/verify',  to: 'webauthn#register_verify'
+      post 'webauthn/unlock/options',   to: 'webauthn#unlock_options'
+      post 'webauthn/unlock/verify',    to: 'webauthn#unlock_verify'
+      post 'webauthn/login/options',    to: 'webauthn#login_options'
+      post 'webauthn/login/verify',     to: 'webauthn#login_verify'
+      post 'face/enroll', to: 'face#enroll'
+      post 'face/login',  to: 'face#login'
 
       # Cálculo de frete (Melhor Envio com fallback mock) — público
       post 'frete', to: 'fretes#calcular'

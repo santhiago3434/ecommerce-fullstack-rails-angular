@@ -5,6 +5,13 @@
   <input formControlName="cidade" placeholder="Cidade" />
   <input formControlName="estado" placeholder="Estado" />
 
+  <!-- ⭐ CPF: vai pro pagador do PIX e pra nota fiscal -->
+  <input formControlName="cpf" placeholder="CPF" inputmode="numeric"
+         maxlength="14" (input)="aoDigitarCpf($event)" />
+  <p *ngIf="cpfInvalido" style="color:#dc2626;font-size:.85rem;margin-top:.25rem;">
+    Informe um CPF válido.
+  </p>
+
   <div class="flex gap-4 mt-6">
     <button type="button" (click)="back.emit()" class="bg-gray-400 text-white px-4 py-2 rounded">
       Voltar
