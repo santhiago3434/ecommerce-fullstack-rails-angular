@@ -34,3 +34,7 @@ pgdata/
 # Build do GitHub Pages (descomente se NÃO publicar a partir de /docs)
 # /ECOMMERCE-FRONTEND-ANGULAR-TAILWIND-SASS-NODEJS/docs/
 _tripbus/
+
+.env
+*.bak
+*.bak2

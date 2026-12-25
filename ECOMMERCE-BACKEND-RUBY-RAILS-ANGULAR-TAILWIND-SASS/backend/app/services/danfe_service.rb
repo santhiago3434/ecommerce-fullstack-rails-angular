@@ -1,5 +1,7 @@
 require "prawn"
 require "prawn/table"
+require "barby"
+require "barby/barcode/code_128"
 
 # ============================================================================
 # DanfeService — gera o PDF da DANFE (Documento Auxiliar da NF-e) de um pedido.
@@ -35,6 +37,7 @@ class DanfeService
     partes(pdf)
     tabela_itens(pdf)
     totais(pdf)
+    forma_pagamento(pdf)
     rodape(pdf)
     pdf.render
   end
@@ -52,6 +55,7 @@ class DanfeService
     pdf.fill_color CINZA
     pdf.text "Protocolo de autorização: #{@pedido.nfe_protocolo}", size: 9
     pdf.text "Emitida em: #{@pedido.nfe_emitida_em&.strftime('%d/%m/%Y %H:%M')}", size: 9
+    pdf.text "NSU / ID da transação: #{nsu_transacao}", size: 9
     pdf.move_down 8
     pdf.stroke_color LINHA
     pdf.stroke_horizontal_rule
@@ -64,6 +68,8 @@ class DanfeService
     pdf.move_down 2
     pdf.fill_color AZUL
     pdf.text formatar_chave(@pedido.nfe_chave_acesso), size: 12, style: :bold
+    pdf.move_down 8
+    codigo_barras(pdf)
     pdf.move_down 12
   end
 
@@ -80,8 +86,10 @@ class DanfeService
     pdf.fill_color CINZA
     pdf.text "DESTINATÁRIO", size: 7, style: :bold
     pdf.fill_color AZUL
-    pdf.text (@pedido.emailCliente.presence || "Cliente"), size: 10
+    pdf.text nome_cliente, size: 10, style: :bold
     pdf.fill_color CINZA
+    pdf.text "E-mail: #{@pedido.emailCliente}", size: 8 if @pedido.emailCliente.present?
+    pdf.text "CPF: #{formatar_cpf(@pedido.cpf)}", size: 8 if @pedido.cpf.present?
     end_txt = [@endereco["rua"], @endereco["numero"]].compact.reject(&:blank?).join(", ")
     cidade  = [@endereco["cidade"], @endereco["estado"]].compact.reject(&:blank?).join("/")
     pdf.text [end_txt, cidade].reject(&:blank?).join(" - "), size: 8 unless end_txt.blank? && cidade.blank?
@@ -137,6 +145,42 @@ class DanfeService
     pdf.move_down(bold ? 18 : 14)
   end
 
+  def forma_pagamento(pdf)
+    pdf.move_down 10
+    pdf.stroke_color LINHA
+    pdf.stroke_horizontal_rule
+    pdf.move_down 12
+
+    pdf.fill_color CINZA
+    pdf.text "FORMA DE PAGAMENTO", size: 7, style: :bold
+    pdf.move_down 6
+
+    logo   = Rails.root.join("app", "assets", "images", "mercado-pago.png")
+    via_mp = %w[pix mercadopago].include?(@pedido.payment.to_s)
+    y = pdf.cursor
+
+    if via_mp && File.exist?(logo)
+      pdf.image logo.to_s, width: 150, at: [0, y]
+      pdf.fill_color AZUL
+      pdf.text_box pagamento_label, at: [170, y - 12],
+        width: pdf.bounds.width - 170, size: 10, style: :bold
+      pdf.move_down 46
+    else
+      pdf.fill_color AZUL
+      pdf.text pagamento_label, size: 10, style: :bold
+      pdf.move_down 6
+    end
+  end
+
+  def pagamento_label
+    case @pedido.payment.to_s
+    when "pix"         then "Pago via Pix - Mercado Pago"
+    when "mercadopago" then "Pago via Mercado Pago"
+    when "paypal"      then "Pago via PayPal"
+    else "Forma de pagamento: #{@pedido.payment.to_s.upcase}"
+    end
+  end
+
   def rodape(pdf)
     pdf.move_down 20
     pdf.stroke_color LINHA
@@ -149,6 +193,46 @@ class DanfeService
   end
 
   # ---------- helpers ----------
+
+  def nsu_transacao
+    "#{@pedido.created_at.strftime('%y%m%d')}#{format('%06d', @pedido.id)}"
+  end
+
+  def nome_cliente
+    (@pedido.user&.name).presence || @pedido.emailCliente.presence || "Cliente"
+  end
+
+  def formatar_cpf(cpf)
+    d = cpf.to_s.gsub(/\D/, "")
+    return cpf.to_s unless d.length == 11
+    "#{d[0..2]}.#{d[3..5]}.#{d[6..8]}-#{d[9..10]}"
+  end
+
+  # ⭐ Code128C REAL (escaneavel): encoding() devolve o padrao oficial de
+  # barras/espacos (start + dados + digito verificador + stop). Desenhamos
+  # cada modulo "1" como um retangulo — mesma ideia do desenho antigo.
+  def codigo_barras(pdf)
+    chave = @pedido.nfe_chave_acesso.to_s.gsub(/\D/, "")
+    return if chave.empty?
+
+    bits   = Barby::Code128C.new(chave).encoding   # string de "1"(barra) e "0"(espaco)
+    altura = 32
+    xdim   = [pdf.bounds.width / bits.length.to_f, 1.4].min
+    y = pdf.cursor
+    x = 0.0
+    pdf.fill_color "111111"
+    bits.each_char do |b|
+      pdf.fill_rectangle([x, y], xdim, altura) if b == "1"
+      x += xdim
+    end
+    pdf.move_down altura + 3
+    pdf.fill_color CINZA
+    pdf.text "Representação gráfica da chave de acesso (Code128)", size: 6
+    pdf.fill_color AZUL
+  rescue => e
+    # Blindagem: se a lib falhar, nao quebra o PDF (so registra no log).
+    Rails.logger.warn("[DanfeService] Code128 indisponivel: #{e.message}")
+  end
 
   def formatar_chave(chave)
     chave.to_s.gsub(/\D/, "").scan(/.{1,4}/).join(" ")

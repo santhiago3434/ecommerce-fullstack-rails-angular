@@ -22,7 +22,8 @@
     <li>Protocolo: <strong><%= @pedido.nfe_protocolo %></strong></li>
     <li>Status da NF-e: <strong><%= @pedido.nfe_status.to_s.upcase %></strong></li>
   </ul>
-  <p>📄 <a href="<%= @pedido.nfe_danfe_url %>">Baixar DANFE (PDF)</a></p>
+  <p>📄 <a href="<%= @danfe_url %>">Baixar DANFE (PDF)</a></p>
+  <p>📎 A DANFE também segue <strong>anexada</strong> a este e-mail (PDF).</p>
 <% end %>
 
 <p>Você pode acompanhar o pedido na área <strong>"Meus Pedidos"</strong> do site.</p>

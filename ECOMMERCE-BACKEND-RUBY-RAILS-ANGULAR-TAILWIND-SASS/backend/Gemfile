@@ -54,3 +54,4 @@ gem 'mercadopago-sdk'
 # Geração de PDF da DANFE (Ruby puro, sem binário externo)
 gem 'prawn'
 gem 'prawn-table'
+gem 'barby'        # codigo de barras Code128 real (escaneavel)

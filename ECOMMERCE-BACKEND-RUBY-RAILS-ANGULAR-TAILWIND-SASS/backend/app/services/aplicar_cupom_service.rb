@@ -13,7 +13,9 @@ class AplicarCupomService
   end
 
   def call
-    cupom = Cupom.find_by("UPPER(codigo) = ?", @codigo)
+   # aplicar_cupom_service.rb (linha 16-18) — o ponto que o log apontou
+  cupom = Cupom.find_by("UPPER(codigo) = ?", @codigo)
+  return falha("Cupom não encontrado.") if cupom.nil?   # ← cai aqui → 422
 
     return falha("Cupom não encontrado.")      if cupom.nil?
     return falha("Cupom expirado ou inativo.") unless cupom.utilizavel?

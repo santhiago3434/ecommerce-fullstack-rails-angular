@@ -51,6 +51,11 @@ export class PedidoService {
     return this.http.post<any>(`${this.apiUrl}/${id}/cancelar`, {});
   }
 
+  // POST - Regerar o PIX de um pedido pendente (reabrir o QR Code)
+  regerarPix(id: number): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl}/${id}/pix`, {});
+  }
+
   // POST - Validar/aplicar cupom de desconto
   aplicarCupom(codigo: string, subtotal: number): Observable<any> {
     return this.http.post<any>(`${environment.apiUrl}/cupons/aplicar`, { codigo, subtotal });

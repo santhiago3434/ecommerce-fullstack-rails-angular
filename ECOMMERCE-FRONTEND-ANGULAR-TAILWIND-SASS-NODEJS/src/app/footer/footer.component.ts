@@ -9,4 +9,6 @@ import { RouterLink } from '@angular/router';
   styleUrls: ['./footer.component.scss']
 })
 export class FooterComponent {
+  // ano dinamico — atualiza sozinho todo 1o de janeiro
+  anoAtual = new Date().getFullYear();
 }

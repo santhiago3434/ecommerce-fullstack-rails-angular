@@ -7,7 +7,7 @@ module Api
 
       # create e os webhooks são públicos (checkout de visitante + callbacks dos gateways).
       # Listar / editar / excluir pedidos exige usuário autenticado.
-      before_action :authenticate_user!, only: [:index, :update, :destroy, :cancelar]
+      before_action :authenticate_user!, only: [:index, :update, :destroy, :cancelar, :pix]
 
       # GET - Listar pedidos do usuário logado
       def index
@@ -38,8 +38,7 @@ module Api
         if aprovado
           @pedido = Order.find_by(id: resp['external_reference'])
           if @pedido && @pedido.status != 'pago'
-            @pedido.update(status: 'pago')
-            PedidoMailer.confirmacao_pagamento(@pedido).deliver_later
+            ConfirmarPagamentoService.new(@pedido).call
             Rails.logger.info("Pedido ##{@pedido.id} confirmado (MP/PIX); e-mail para #{@pedido.emailCliente}")
           end
           render json: { status: 'pago', pedido_id: @pedido&.id, rastreio: (@pedido && "PED-#{@pedido.id}") }, status: :ok
@@ -78,8 +77,7 @@ module Api
 
         if pago
 
-          @pedido.update(status: 'pago')
-          PedidoMailer.confirmacao_pagamento(@pedido).deliver_later
+          ConfirmarPagamentoService.new(@pedido).call
           Rails.logger.info("Pedido ##{@pedido.id} pago via PayPal; e-mail para #{@pedido.emailCliente}")
           render json: { status: 'pago', pedido_id: @pedido.id, rastreio: "PED-#{@pedido.id}" }, status: :ok
         else
@@ -129,8 +127,7 @@ module Api
             @pedido = Order.find_by(id: pedido_id)
 
             if @pedido && status_real == 'approved' && @pedido.status != 'pago'
-              @pedido.update(status: 'pago')
-              PedidoMailer.confirmacao_pagamento(@pedido).deliver_later
+              ConfirmarPagamentoService.new(@pedido).call
               Rails.logger.info("Confirmação de pagamento (Mercado Pago) enviada para #{@pedido.emailCliente}")
             end
           end
@@ -151,8 +148,7 @@ module Api
           @pedido = Order.find_by(id: pedido_id)
 
           if @pedido && @pedido.status != 'pago'
-            @pedido.update(status: 'pago')
-            PedidoMailer.confirmacao_pagamento(@pedido).deliver_later
+            ConfirmarPagamentoService.new(@pedido).call
             Rails.logger.info("Confirmação de pagamento (PayPal) enviada para #{@pedido.emailCliente}")
           end
         end
@@ -210,6 +206,16 @@ module Api
         end
       end
 
+      # POST /api/v1/checkouts/:id/pix — regenera o PIX de um pedido pendente (reabrir o QR)
+      def pix
+        @pedido = current_user.orders.find_by(id: params[:id])
+        return render(json: { error: "Pedido nao encontrado" }, status: :not_found) unless @pedido
+        unless @pedido.status == 'pendente'
+          return render(json: { error: "Este pedido nao esta pendente" }, status: :unprocessable_entity)
+        end
+        gerar_pix   # reaproveita a geracao de PIX ja existente (renderiza qr_code + base64)
+      end
+
       private
 
       # --- Mercado Pago: dois tokens (no sandbox cada método precisa de um "mundo" diferente) ---
@@ -250,6 +256,7 @@ module Api
       # ⭐ Valida o CPF do pedido. Inválido → renderiza 422 e devolve false.
       # Válido → normaliza (só dígitos) e devolve true. Usado por create e confirmar_paypal.
       def cpf_valido_ou_erro!
+        @pedido.cpf = cpf_do_pedido   # ⭐ aceita CPF solto OU dentro do address JSON
         unless Cpf.valido?(@pedido.cpf)
           render json: { errors: ['CPF inválido'], fields: { cpf: 'inválido' } },
                  status: :unprocessable_entity
@@ -257,6 +264,17 @@ module Api
         end
         @pedido.cpf = Cpf.digitos(@pedido.cpf)
         true
+      end
+
+      # ⭐ LOGICA: o front pode mandar o CPF solto OU dentro do address (JSON).
+      # Aceita os dois: usa o top-level se vier, senao extrai do address.
+      def cpf_do_pedido
+        return @pedido.cpf if @pedido.cpf.present?
+        addr = @pedido.address
+        addr = JSON.parse(addr) if addr.is_a?(String)
+        addr.is_a?(Hash) ? addr['cpf'] : nil
+      rescue JSON::ParserError
+        nil
       end
 
       def configurar_mercado_pago

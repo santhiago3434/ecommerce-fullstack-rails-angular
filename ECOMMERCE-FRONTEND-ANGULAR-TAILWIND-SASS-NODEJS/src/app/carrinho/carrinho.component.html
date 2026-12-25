@@ -6,13 +6,13 @@
   <!-- Lista de itens -->
   <ul class="space-y-3">
     <li *ngFor="let itemCarrinho of itemsCarrinho; let i = index"
-      class="flex items-center justify-between h-24 rounded-lg shadow-md overflow-hidden px-4">
+      class="flex items-center justify-between min-h-[6rem] rounded-lg shadow-md px-3 sm:px-4 py-3 gap-3">
 
-      <img [src]="itemCarrinho.imagem" alt="{{ itemCarrinho.nome }}" class="w-24 h-24 object-cover rounded" />
+      <img [src]="itemCarrinho.imagem" alt="{{ itemCarrinho.nome }}" class="w-16 h-16 sm:w-24 sm:h-24 object-cover rounded flex-none" />
 
-      <div class="flex-1 px-4">
+      <div class="flex-1 min-w-0">
         <p class="font-semibold text-gray-800">{{ itemCarrinho.nome }}</p>
-        <p class="text-sm text-gray-600">{{ itemCarrinho.descricao }}</p>
+        <p class="text-sm text-gray-600 truncate">{{ itemCarrinho.descricao }}</p>
         <p class="text-red-600 font-bold">R$ {{ itemCarrinho.preco | number:'1.2-2' }}</p>
 
         <label class="text-sm text-gray-700">
@@ -23,7 +23,7 @@
       </div>
 
       <button (click)="removerItem(i)"
-        class="bg-red-500 text-white px-4 h-full rounded-r transition hover:brightness-90">
+        class="bg-red-500 text-white px-3 sm:px-4 self-stretch rounded-lg transition hover:brightness-90 flex-none">
         <i class="fa-solid fa-xmark"></i>
       </button>
     </li>

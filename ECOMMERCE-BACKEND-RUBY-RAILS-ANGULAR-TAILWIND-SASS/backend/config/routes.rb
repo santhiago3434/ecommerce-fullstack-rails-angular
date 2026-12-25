@@ -53,6 +53,9 @@ Rails.application.routes.draw do
         member do
           post :cancelar       # Cancelar pedido pendente (somente o dono)
         end
+        member do
+          post :pix            # Regera o PIX de um pedido pendente (reabrir QR)
+        end
         collection do
           post :webhook        # Webhook do Mercado Pago
           post :paypal_webhook # Webhook do PayPal

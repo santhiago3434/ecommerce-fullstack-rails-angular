@@ -23,6 +23,10 @@ export class MeusPedidosComponent implements OnInit {
   // Pedidos com o painel "Ver detalhes" aberto
   expandidos = new Set<number>();
 
+  // PIX pendente: painel aberto e estado de carregamento por pedido
+  pixAberto = new Set<number>();
+  pixCarregando = new Set<number>();
+
   constructor(
     private pedidoService: PedidoService,
     @Inject(PLATFORM_ID) private platformId: Object
@@ -70,6 +74,35 @@ export class MeusPedidosComponent implements OnInit {
       next: () => { p.status = 'cancelado'; },        // o badge vira CANCELADO na hora
       error: (e) => { alert(e?.error?.error || 'Não foi possível cancelar o pedido.'); }
     });
+  }
+
+  continuarPix(p: any, event: Event): void {
+    event.stopPropagation();
+    if (p._pix) {                 // ja gerado: so alterna o painel
+      this.pixAberto.has(p.id) ? this.pixAberto.delete(p.id) : this.pixAberto.add(p.id);
+      return;
+    }
+    this.pixCarregando.add(p.id);
+    this.pedidoService.regerarPix(p.id).subscribe({
+      next: (res) => {
+        p._pix = { copiaECola: res.pix_copia_e_cola, qrBase64: res.pix_qr_base64 };
+        this.pixAberto.add(p.id);
+        this.pixCarregando.delete(p.id);
+      },
+      error: () => {
+        this.pixCarregando.delete(p.id);
+        alert('Nao foi possivel gerar o PIX deste pedido.');
+      }
+    });
+  }
+
+  pixEstaAberto(p: any): boolean {
+    return this.pixAberto.has(p.id);
+  }
+
+  copiarPix(p: any): void {
+    navigator.clipboard.writeText(p?._pix?.copiaECola || '')
+      .then(() => alert('Codigo PIX copiado!'));
   }
 
   continuarPagamento(p: any, event: Event): void {

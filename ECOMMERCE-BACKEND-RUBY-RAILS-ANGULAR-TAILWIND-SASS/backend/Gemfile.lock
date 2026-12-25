@@ -67,6 +67,7 @@ GEM
       minitest (>= 5.1)
       tzinfo (~> 2.0)
     android_key_attestation (0.3.0)
+    barby (0.7.0)
     base64 (0.3.0)
     bcrypt (3.1.22)
     bigdecimal (3.3.1)
@@ -311,6 +312,7 @@ PLATFORMS
   x86_64-linux-musl
 
 DEPENDENCIES
+  barby
   bootsnap
   byebug
   devise
@@ -343,6 +345,7 @@ CHECKSUMS
   activestorage (7.0.8.1) sha256=1fd641a93c93a133d016e11998953221db28736a667fe5da2331969850198f38
   activesupport (7.0.8.1) sha256=b0aff5023a6f84e2fefadee80c0e1c0156ee3eea318c402bfcd40140f0e9c339
   android_key_attestation (0.3.0)
+  barby (0.7.0)
   base64 (0.3.0) sha256=27337aeabad6ffae05c265c450490628ef3ebd4b67be58257393227588f5a97b
   bcrypt (3.1.22) sha256=1f0072e88c2d705d94aff7f2c5cb02eb3f1ec4b8368671e19112527489f29032
   bigdecimal (3.3.1) sha256=eaa01e228be54c4f9f53bf3cc34fe3d5e845c31963e7fcc5bedb05a4e7d52218

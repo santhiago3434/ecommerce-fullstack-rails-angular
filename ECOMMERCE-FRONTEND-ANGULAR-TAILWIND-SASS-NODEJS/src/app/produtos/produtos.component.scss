@@ -74,3 +74,17 @@
   @apply bg-red-600 text-white text-lg px-4 py-2 rounded-md transition
          hover:bg-red-700 active:scale-95 cursor-pointer;
 }
+
+/* ⭐ LÓGICA — CORREÇÃO MOBILE dos botões (empilha no celular) */
+.produto-item__actions {
+  width: 100%;
+  flex-direction: column;        /* 📱 botões empilhados */
+}
+.produto-item__actions button {
+  width: 100%;                   /* cada botão preenche o card → não vaza */
+  font-size: 0.875rem;
+}
+@media (min-width: 640px) {
+  .produto-item__actions { flex-direction: row; }       /* 💻 lado a lado */
+  .produto-item__actions button { width: auto; font-size: 1rem; }
+}
